@@ -1,0 +1,27 @@
+---
+description: Metrics, logs, and Sentry conventions for backend endpoints
+globs: apps/backend/src/**/*.ts
+alwaysApply: false
+---
+
+# Observability Conventions
+
+For every new or changed backend endpoint:
+
+- Add structured logs with stable event names: `domain.action.stage` (example: `scenario.run.started`).
+- Include correlation fields when available: `requestId`, `scenarioRunId`, `userId`.
+- Never log secrets, tokens, raw credentials, or full request bodies with sensitive fields.
+
+Metrics naming:
+
+- Counter: `<domain>_<action>_total` (example: `scenario_run_total`)
+- Histogram: `<domain>_<action>_duration_ms` (example: `scenario_run_duration_ms`)
+- Error counter: `<domain>_<action>_errors_total`
+
+Sentry policy:
+
+- Capture unexpected 5xx errors and unhandled exceptions.
+- Do not capture expected validation/business errors (4xx) as Sentry errors.
+- Include tags: `service=backend`, `module=<module-name>`, `endpoint=<route>`.
+
+When endpoint logic changes, also update health checks, docs, and tests where relevant.

@@ -1,0 +1,25 @@
+---
+description: Frontend data and form patterns for Next.js app
+globs: apps/frontend/src/**/*.ts,apps/frontend/src/**/*.tsx
+alwaysApply: false
+---
+
+# Frontend Patterns
+
+Use these defaults on frontend work:
+
+- Server state and API calls: TanStack Query.
+- Forms and validation flow: React Hook Form (+ Zod when schema needed).
+- UI primitives: shadcn/ui components first; style with Tailwind.
+
+Do:
+
+- Keep API calls in small helper functions in `lib` or feature-local files.
+- Use query keys that reflect domain (`['health']`, `['scenario-runs']`).
+- Show loading/error/success states for queries and mutations.
+
+Do not:
+
+- Use SWR/RTK Query/Apollo/Redux for server state in this project.
+- Fetch server state directly in many components without shared query hooks.
+- Add component libraries that duplicate shadcn/ui for basic controls.

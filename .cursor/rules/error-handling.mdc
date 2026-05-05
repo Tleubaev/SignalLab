@@ -1,0 +1,25 @@
+---
+description: Error handling standards for NestJS backend and Next.js frontend
+alwaysApply: true
+---
+
+# Error Handling
+
+Backend:
+
+- Throw framework-aware HTTP exceptions for expected failures.
+- Route unexpected errors through global exception filter.
+- Keep error responses structured and stable: status, message, timestamp, path.
+- Preserve correct HTTP status codes (4xx vs 5xx).
+
+Frontend:
+
+- Surface actionable errors in UI for queries/forms.
+- Do not swallow errors silently in mutations or effects.
+- Keep user messages concise; keep technical details in logs only.
+
+Cross-cutting:
+
+- Validation errors should be explicit and deterministic.
+- Avoid leaking internal stack traces to client responses.
+- If API contract changes, update Swagger and frontend callers in same change set.

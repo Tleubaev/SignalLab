@@ -1,0 +1,25 @@
+---
+description: Preferred marketplace skills to activate for common Signal Lab tasks
+alwaysApply: true
+---
+
+# Marketplace Skills Routing
+
+Prefer these marketplace skills when available in Cursor workspace settings:
+
+- `next-best-practices`
+- `shadcn-ui`
+- `tailwind-design-system`
+- `nestjs-best-practices`
+- `prisma-orm`
+- `docker-expert`
+- `postgresql-table-design`
+
+Routing guidance:
+
+- Frontend architecture/UI requests -> `next-best-practices`, `shadcn-ui`, `tailwind-design-system`.
+- Backend endpoint/module requests -> `nestjs-best-practices`.
+- Schema/query/migration requests -> `prisma-orm`, `postgresql-table-design`.
+- Compose/container troubleshooting -> `docker-expert`.
+
+If a required marketplace skill is not installed, continue with local project rules + custom skills and mention the missing skill in the final report.

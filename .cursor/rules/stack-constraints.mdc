@@ -1,0 +1,22 @@
+---
+description: Signal Lab stack constraints and dependency allowlist
+alwaysApply: true
+---
+
+# Stack Constraints
+
+Use only this baseline stack unless user explicitly asks to change architecture:
+
+- Frontend: Next.js App Router, Tailwind CSS, shadcn/ui, TanStack Query, React Hook Form, Zod.
+- Backend: NestJS + TypeScript strict mode.
+- Database: Prisma ORM + PostgreSQL.
+- Infra: Docker Compose for local runtime.
+
+Hard constraints:
+
+- Do not add Redux, MobX, Recoil, RTK Query, SWR, Apollo Client.
+- Do not replace Prisma with TypeORM/Sequelize/Drizzle unless explicitly requested.
+- Do not add another backend framework (Express/Fastify standalone/Hono) in parallel.
+- Prefer existing dependencies already in repo; avoid duplicate utility libraries.
+
+If a request conflicts with this rule, ask for explicit approval before changing stack.

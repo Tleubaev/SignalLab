@@ -1,0 +1,134 @@
+services:
+  postgres:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_USER: ${POSTGRES_USER:-signallab}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-signallab}
+      POSTGRES_DB: ${POSTGRES_DB:-signallab}
+    ports:
+      - "5432:5432"
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U signallab -d signallab"]
+      interval: 3s
+      timeout: 5s
+      retries: 15
+      start_period: 10s
+
+  backend:
+    build:
+      context: .
+      dockerfile: apps/backend/Dockerfile
+    ports:
+      - "3001:3001"
+    environment:
+      DATABASE_URL: ${DATABASE_URL:-postgresql://signallab:signallab@postgres:5432/signallab}
+      PORT: ${PORT:-3001}
+      SENTRY_DSN: ${SENTRY_DSN:-}
+      SENTRY_ENVIRONMENT: ${SENTRY_ENVIRONMENT:-local}
+    working_dir: /workspace/apps/backend
+    volumes:
+      - ./:/workspace
+      - backend_node_modules:/workspace/apps/backend/node_modules
+    labels:
+      com.signal-lab.app: signal-lab
+    healthcheck:
+      test:
+        [
+          'CMD',
+          'node',
+          '-e',
+          "fetch('http://127.0.0.1:3001/api/health').then(r=>process.exit(r.ok?0:1)).catch(()=>process.exit(1))",
+        ]
+      interval: 5s
+      timeout: 5s
+      retries: 18
+      start_period: 60s
+    depends_on:
+      postgres:
+        condition: service_healthy
+    command: >
+      sh -c "npm install &&
+             npx prisma migrate deploy --schema=/workspace/prisma/schema.prisma &&
+             npx prisma generate --schema=/workspace/prisma/schema.prisma &&
+             npm run start:dev"
+
+  frontend:
+    build:
+      context: .
+      dockerfile: apps/frontend/Dockerfile
+    ports:
+      - "3000:3000"
+    environment:
+      NEXT_PUBLIC_API_URL: ${NEXT_PUBLIC_API_URL:-http://localhost:3001}
+    working_dir: /workspace/apps/frontend
+    volumes:
+      - ./:/workspace
+      - frontend_node_modules:/workspace/apps/frontend/node_modules
+    labels:
+      com.signal-lab.app: signal-lab
+    depends_on:
+      backend:
+        condition: service_healthy
+    command: sh -c "npm install && npm run dev"
+
+  prometheus:
+    image: prom/prometheus:v3.3.1
+    ports:
+      - "9090:9090"
+    volumes:
+      - ./observability/prometheus/prometheus.yml:/etc/prometheus/prometheus.yml:ro
+    depends_on:
+      backend:
+        condition: service_healthy
+    labels:
+      com.signal-lab.app: signal-lab
+
+  loki:
+    image: grafana/loki:3.4.2
+    ports:
+      - "3101:3100"
+    command: -config.file=/etc/loki/loki-config.yml
+    volumes:
+      - ./observability/loki/loki-config.yml:/etc/loki/loki-config.yml:ro
+      - loki_data:/loki
+    labels:
+      com.signal-lab.app: signal-lab
+
+  promtail:
+    image: grafana/promtail:3.4.2
+    command: -config.file=/etc/promtail/promtail-config.yml
+    volumes:
+      - ./observability/promtail/promtail-config.yml:/etc/promtail/promtail-config.yml:ro
+      - /var/run/docker.sock:/var/run/docker.sock:ro
+    depends_on:
+      - loki
+    labels:
+      com.signal-lab.app: signal-lab
+
+  grafana:
+    image: grafana/grafana:11.6.0
+    ports:
+      - "3100:3000"
+    environment:
+      GF_SECURITY_ADMIN_USER: ${GRAFANA_ADMIN_USER:-admin}
+      GF_SECURITY_ADMIN_PASSWORD: ${GRAFANA_ADMIN_PASSWORD:-admin}
+      GF_USERS_ALLOW_SIGN_UP: "false"
+    volumes:
+      - ./observability/grafana/provisioning/datasources:/etc/grafana/provisioning/datasources:ro
+      - ./observability/grafana/provisioning/dashboards:/etc/grafana/provisioning/dashboards:ro
+      - ./observability/grafana/dashboards:/var/lib/grafana/dashboards:ro
+      - grafana_data:/var/lib/grafana
+    depends_on:
+      - prometheus
+      - loki
+    labels:
+      com.signal-lab.app: signal-lab
+
+volumes:
+  postgres_data:
+  backend_node_modules:
+  frontend_node_modules:
+  loki_data:
+  grafana_data:

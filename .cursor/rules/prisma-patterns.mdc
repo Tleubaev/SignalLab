@@ -1,0 +1,29 @@
+---
+description: Prisma usage patterns, migration workflow, and safety constraints
+globs: prisma/**,apps/backend/src/**/*.ts
+alwaysApply: false
+---
+
+# Prisma Patterns
+
+Use Prisma as the only ORM and source of DB access.
+
+Required workflow for schema changes:
+
+1. Edit `prisma/schema.prisma`.
+2. Create/apply migration (`migrate dev` locally, `migrate deploy` in containers/CI).
+3. Regenerate Prisma Client.
+4. Update affected DTOs/services and docs.
+
+Constraints:
+
+- Do not introduce raw SQL unless user explicitly asks and rationale is documented.
+- Do not use another ORM or query builder in parallel.
+- Prefer typed Prisma queries over manual JSON parsing.
+- Keep write operations in service layer; avoid DB access in controllers.
+
+Data modeling:
+
+- Use explicit status/type fields (string enums when stabilized).
+- Prefer nullable fields over sentinel values.
+- Include timestamps for auditable entities.

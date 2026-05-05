@@ -1,0 +1,15 @@
+{
+  "version": 1,
+  "hooks": {
+    "postToolUse": [
+      {
+        "command": "node .cursor/hooks/prisma-schema-reminder.mjs",
+        "matcher": "Write|Edit|MultiEdit|ApplyPatch|TabWrite"
+      },
+      {
+        "command": "node .cursor/hooks/backend-observability-reminder.mjs",
+        "matcher": "Write|Edit|MultiEdit|ApplyPatch|TabWrite"
+      }
+    ]
+  }
+}
